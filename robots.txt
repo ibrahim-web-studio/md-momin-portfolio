@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ibrahim-web-studio.github.io/md-momin-portfolio/sitemap.xml
