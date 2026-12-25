@@ -1758,12 +1758,13 @@
 
   /* Imagery fades in over an intentional plate instead of
      popping in over blank white while it loads */
-  .img-fade{opacity:0;transition:opacity .55s ease,transform .55s ease}
-  .img-fade.loaded{opacity:1}
+  @keyframes imgIn{from{opacity:0}to{opacity:1}}
+  .img-fade{animation:imgIn .55s ease both}
   .gallery-art{background:#202020}
+  .gallery-photo{background:transparent}
   .detail-media,.detail-banner{background:#F6F2E8}
   @media (prefers-reduced-motion:reduce){
-    .img-fade{transition:none}
+    .img-fade{animation:none}
     .nav-links a{transition:none}
   }
 
@@ -1775,6 +1776,7 @@
   .strip-track a:hover,.strip-track a:focus-visible{color:var(--gold-3)}
   .strip-track a i{transition:transform .25s}
   .strip-track a:hover i{transform:rotate(45deg)}
+  .strip-track a:last-child i{display:none}
 
   /* Tablet and phone hero: the portrait keeps its presence
      without owning the whole first screen, so the sector line,
@@ -1786,8 +1788,8 @@
   @media (max-width:600px){
     .hero-grid{padding-top:40px;padding-bottom:52px}
     .portrait-zone{margin-top:30px}
-    .portrait-frame{width:min(330px,86vw)}
-    .portrait-caption{width:min(330px,86vw);margin-top:26px}
+    .portrait-frame{width:min(296px,80vw)}
+    .portrait-caption{width:min(296px,80vw);margin-top:24px}
     .hero-brand{margin-top:30px}
     .strip-track{gap:2px 20px}
     .strip-track a{gap:20px}
@@ -1799,7 +1801,7 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main" data-en="Skip to content" data-bn="মূল বিষয়ে যান">Skip to content</a>
+<a class="skip-link" href="#main" data-en="Skip to content" data-bn="মূল বিষয়বস্তুতে যান">Skip to content</a>
 
 <!-- ================= Navigation ================= -->
 <header class="nav">
@@ -1943,10 +1945,10 @@
       <p class="sr-only" id="galleryStatus" role="status"></p>
       <div class="gallery-grid" id="galleryGrid"></div>
       <div class="gallery-empty" id="galleryEmpty" hidden>
-        <strong data-en="Photographs to be added" data-bn="ছবি যোগ করা হবে">Photographs to be added</strong>
-        <p data-en="Only the official card and logo of this organisation are available so far. Real photographs will be added here once they are provided."
-           data-bn="এই প্রতিষ্ঠানের এখন পর্যন্ত শুধু অফিসিয়াল কার্ড ও লোগো পাওয়া গেছে। আসল ছবি পাওয়া গেলে এখানে বসানো হবে।">
-          Only the official card and logo of this organisation are available so far. Real photographs will be added here once they are provided.
+        <strong data-en="Official Identity" data-bn="অফিসিয়াল পরিচিতি">Official Identity</strong>
+        <p data-en="This organisation is presented here through its official business card and logo."
+           data-bn="এই প্রতিষ্ঠানটি এখানে তার অফিসিয়াল ব্যবসায়িক কার্ড ও লোগোর মাধ্যমে উপস্থাপন করা হয়েছে।">
+          This organisation is presented here through its official business card and logo.
         </p>
       </div>
       <p class="gallery-note" data-en="Building Businesses, Creating Opportunities." data-bn="ব্যবসা গড়ি, সুযোগ তৈরি করি।">Building Businesses, Creating Opportunities.</p>
@@ -2254,9 +2256,9 @@
           This is a static portfolio website for MD Momin. It has no user accounts, no contact forms and no tracking of visitors.
         </p>
         <h2 data-en="Information We Collect" data-bn="আমরা যে তথ্য সংগ্রহ করি">Information We Collect</h2>
-        <p data-en="This website does not collect, store or sell any personal information. Browsing this site does not require you to provide any details."
-           data-bn="এই ওয়েবসাইট কোনো ব্যক্তিগত তথ্য সংগ্রহ, সংরক্ষণ বা বিক্রি করে না। এই সাইট দেখতে আপনাকে কোনো তথ্য দিতে হয় না।">
-          This website does not collect, store or sell any personal information. Browsing this site does not require you to provide any details.
+        <p data-en="This website does not collect or sell any personal information, and browsing it does not require you to provide any details. Your Bangla/English language choice is remembered on your own device only."
+           data-bn="এই ওয়েবসাইট কোনো ব্যক্তিগত তথ্য সংগ্রহ বা বিক্রি করে না এবং এটি দেখতে আপনাকে কোনো তথ্য দিতে হয় না। আপনার বাংলা/English ভাষার পছন্দ শুধু আপনার নিজের ডিভাইসেই মনে রাখা হয়।">
+          This website does not collect or sell any personal information, and browsing it does not require you to provide any details. Your Bangla/English language choice is remembered on your own device only.
         </p>
         <h2 data-en="Contacting Us" data-bn="আমাদের সঙ্গে যোগাযোগ">Contacting Us</h2>
         <p data-en="You can contact MD Momin directly by phone, WhatsApp or email using the links on this site. Anything you share in those conversations stays between you and the recipient."
@@ -2796,7 +2798,8 @@
   /* Phase 11: serve WebP (800w variant for wide images) with the
      original JPG/PNG kept as an automatic fallback. Originals are
      preserved in assets/; og-share.jpg stays JPEG for crawlers. */
-  function setImg(img, src, sizes) {
+  function setImg(img, src, sizes, loading) {
+    if (loading) img.loading = loading;
     var dims = IMG_DIMS[src];
     var webp = src.replace(/\.(jpg|png)$/, ".webp");
     /* Fade in over the plate once loaded (cached images included);
@@ -2915,10 +2918,10 @@
     mediaImg.className = "biz-photo";
     var mediaSrc = biz.media || biz.photo || biz.thumb;
     sizeImg(mediaImg, mediaSrc);
-    setImg(mediaImg, mediaSrc, "(max-width: 720px) 92vw, 640px");
+    setImg(mediaImg, mediaSrc, "(max-width: 720px) 92vw, 640px", loading || "eager");
     mediaImg.alt = biz.media ? bizAlt(biz, "media")
       : (biz.photo ? bizAlt(biz, "photo") : bizAlt(biz, "thumb"));
-    mediaImg.loading = loading || "eager"; mediaImg.fetchPriority = "low";
+    mediaImg.fetchPriority = loading === "lazy" ? "low" : "auto";
     media.appendChild(mediaImg);
     card.appendChild(media);
     var body = el("span", "biz-body");
@@ -2955,11 +2958,11 @@
       var gArt = el("span", "gallery-art" + (galleryItem.banner ? " is-banner" : ""));
       var gImg = document.createElement("img");
       gImg.className = "gallery-photo" + (galleryItem.cover ? " cover" : "");
-      setImg(gImg, galleryItem.src, "(max-width: 720px) 92vw, 760px");
+      setImg(gImg, galleryItem.src, "(max-width: 720px) 92vw, 760px", i < 4 ? "eager" : "lazy");
       gImg.alt = galleryItem.alt[lang];
       gImg.width = galleryItem.w;
       gImg.height = galleryItem.h;
-      gImg.loading = i < 4 ? "eager" : "lazy"; gImg.fetchPriority = "low";
+      gImg.fetchPriority = i < 4 ? "auto" : "low";
       gImg.decoding = "async";
       if (galleryItem.pos) gImg.style.objectPosition = galleryItem.pos;
       gArt.appendChild(gImg);
@@ -3084,8 +3087,7 @@
     var cardImg = document.createElement("img");
     cardImg.className = "card-img";
     sizeImg(cardImg, biz.card);
-    setImg(cardImg, biz.card, "(max-width: 720px) 92vw, 680px");
-    cardImg.loading = "lazy"; cardImg.fetchPriority = "low";
+    setImg(cardImg, biz.card, "(max-width: 720px) 92vw, 680px", "lazy"); cardImg.fetchPriority = "low";
     cardImg.alt = bizAlt(biz, "card");
     cardMedia.appendChild(cardImg);
     mediaStack.appendChild(cardMedia);
@@ -3093,9 +3095,9 @@
       var photoMedia = el("div", "detail-media");
       var photoImg = document.createElement("img");
       sizeImg(photoImg, biz.photo);
-      setImg(photoImg, biz.photo, "(max-width: 720px) 92vw, 680px");
+      setImg(photoImg, biz.photo, "(max-width: 720px) 92vw, 680px", "lazy");
       photoImg.alt = bizAlt(biz, "photo");
-      photoImg.loading = "lazy"; photoImg.fetchPriority = "low";
+      photoImg.fetchPriority = "low";
       photoMedia.appendChild(photoImg);
       mediaStack.appendChild(photoMedia);
     }
@@ -3105,9 +3107,9 @@
       var detailPhotoMedia = el("div", "detail-media");
       var detailPhotoImg = document.createElement("img");
       sizeImg(detailPhotoImg, biz.detailPhoto);
-      setImg(detailPhotoImg, biz.detailPhoto, "(max-width: 720px) 92vw, 680px");
+      setImg(detailPhotoImg, biz.detailPhoto, "(max-width: 720px) 92vw, 680px", "lazy");
       detailPhotoImg.alt = bizAlt(biz, "media");
-      detailPhotoImg.loading = "lazy"; detailPhotoImg.fetchPriority = "low";
+      detailPhotoImg.fetchPriority = "low";
       detailPhotoMedia.appendChild(detailPhotoImg);
       mediaStack.appendChild(detailPhotoMedia);
     }
